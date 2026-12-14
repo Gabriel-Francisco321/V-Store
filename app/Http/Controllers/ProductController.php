@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
@@ -25,8 +26,8 @@ class ProductController extends Controller
         );*/
         // Retorna uma página do react e atribui os produtos como Props
         return Inertia::render('products/index', [
-                'products' => $products
-            ]);
+            'products' => $products
+        ]);
 
     }
 
@@ -35,7 +36,7 @@ class ProductController extends Controller
      */
     public function create()
     {
-        //
+        return Inertia::render("products/create");
     }
 
     /**
@@ -43,7 +44,35 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'price' => 'required|numeric|min:0',
+            'description' => 'nullable|string',
+            'stock' => 'required|integer|min:0',
+            'is_active' => 'required|boolean',
+        ]);
+
+        // Gerar o slug automaticamente
+        $slug = Str::slug($validated['name']);
+
+        $originalSlug = $slug;
+        $counter = 2;
+
+        // verificar se o slug é único 
+        while (Product::where('slug', $slug)->exists()) {
+            $slug = $originalSlug . '-' . $counter;
+            $counter++;
+        }
+
+        // Criar o produto na base de dados
+        Product::create([
+            ...$validated,
+            'slug' => $slug,
+        ]);
+
+        // Redirecionar para a listagem
+        return redirect()->route('products.index');
     }
 
     /**
