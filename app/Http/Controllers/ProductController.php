@@ -19,9 +19,9 @@ class ProductController extends Controller
             ->latest()
             ->get();
 
-        
+
         /* Inertia::render(
-        'Nome/caminho da página do react em resources/js/pages', 
+        'Nome/caminho da página do react em resources/js/pages',
         [Dados a serem enviados]
         );*/
         // Retorna uma página do react e atribui os produtos como Props
@@ -44,7 +44,7 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
@@ -59,7 +59,7 @@ class ProductController extends Controller
         $originalSlug = $slug;
         $counter = 2;
 
-        // verificar se o slug é único 
+        // verificar se o slug é único
         while (Product::where('slug', $slug)->exists()) {
             $slug = $originalSlug . '-' . $counter;
             $counter++;
@@ -88,7 +88,11 @@ class ProductController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $product = Product::findOrFail($id);
+
+        return Inertia::render('products/edit', [
+            'product' => $product
+        ]);
     }
 
     /**
@@ -96,7 +100,36 @@ class ProductController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $product = Product::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'price' => 'required|numeric|min:0',
+            'description' => 'nullable|string',
+            'stock' => 'required|integer|min:0',
+            'is_active' => 'required|boolean',
+        ]);
+
+        $slug = Str::slug($validated['name']);
+
+        $originalSlug = $slug;
+        $counter = 2;
+
+        while (
+            Product::where('slug', $slug)
+                ->where('id', '!=', $product->id)
+                ->exists()
+        ) {
+            $slug = $originalSlug . '-' . $counter;
+            $counter++;
+        }
+
+        $product->update([
+            ...$validated,
+            'slug' => $slug,
+        ]);
+
+        return redirect()->route('products.index');
     }
 
     /**
