@@ -33,17 +33,12 @@ export default function Index({ products }: Props) {
                             <p>Preço: {product.price} Kz</p>
                             <p>Stock: {product.stock}</p>
                             <button onClick={() => {
-                                console.log('ID do produto:', product.id);
-                                console.log('URL:', `/products/${product.id}`);
                                 router.get(`/products/${product.id}/edit`)
                             }}>
                                 Editar
                             </button>
                             <button
                                 onClick={() => {
-                                    console.log('ID do produto:', product.id);
-                                    console.log('URL:', `/products/${product.id}`);
-
                                     if (confirm('Pretendes eliminar este produto?')) {
                                         router.delete(`/products/${product.id}`);
                                     }
