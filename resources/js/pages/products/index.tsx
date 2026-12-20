@@ -1,4 +1,5 @@
 import { router } from '@inertiajs/react';
+
 // Estrutura esperada para os dados a serem recebidos
 interface Product {
     id: number;
