@@ -1,56 +1,61 @@
-import { router } from '@inertiajs/react';
 
-// Estrutura esperada para os dados a serem recebidos
+import ProductGrid from '@/components/products/products-grid';
+
 interface Product {
     id: number;
     name: string;
     slug: string;
-    description: string | null;
     price: string;
-    stock: number;
-    image: string | null;
-    is_active: boolean;
+    image: string;
 }
 
-interface Props {
-    // Dados recebidos
+interface ProductsIndexProps {
     products: Product[];
 }
-/* Nota: as chaves do array enviado pelo laravel são os nomes das propriedades recebidas pelo react */
 
-export default function Index({ products }: Props) {
+export default function ProductsIndex({
+    products,
+}: ProductsIndexProps) {
     return (
-        <main>
-            <h1>Produtos do V-Store</h1>
+        <div className="space-y-8">
 
-            {products.length === 0 ? (
-                <p>Ainda não existem produtos cadastrados.</p>
+            {/* Cabeçalho do catálogo */}
+            <section>
+                <p className="mb-2 text-[10px] uppercase tracking-wider text-neutral-500">
+                    Loja / Todas as peças
+                </p>
+
+                <h1 className="text-3xl font-bold tracking-tight">
+                    CATÁLOGO
+                </h1>
+
+                <p className="mt-2 text-sm text-neutral-500">
+                    Descubra as nossas peças essenciais para o dia a dia.
+                </p>
+            </section>
+
+            {/* Informação sobre os produtos */}
+            <div className="flex items-center justify-between border-y border-neutral-200 py-4">
+                <p className="text-xs text-neutral-500">
+                    {products.length} artigos
+                </p>
+
+                <p className="text-xs text-neutral-500">
+                    Coleção atual
+                </p>
+            </div>
+
+            {/* Grelha de produtos */}
+            {products.length > 0 ? (
+                <ProductGrid products={products} />
             ) : (
-                <ul>
-                    {products.map((product) => (
-                        <li key={product.id}>
-                            <h2>{product.name}</h2>
-                            <p>{product.description}</p>
-                            <p>Preço: {product.price} Kz</p>
-                            <p>Stock: {product.stock}</p>
-                            <button onClick={() => {
-                                router.get(`/products/${product.id}/edit`)
-                            }}>
-                                Editar
-                            </button>
-                            <button
-                                onClick={() => {
-                                    if (confirm('Pretendes eliminar este produto?')) {
-                                        router.delete(`/products/${product.id}`);
-                                    }
-                                }}
-                            >
-                                Eliminar
-                            </button>
-                        </li>
-                    ))}
-                </ul>
+                <div className="py-20 text-center">
+                    <p className="text-sm text-neutral-500">
+                        Ainda não existem produtos disponíveis.
+                    </p>
+                </div>
             )}
-        </main>
+
+        </div>
     );
 }

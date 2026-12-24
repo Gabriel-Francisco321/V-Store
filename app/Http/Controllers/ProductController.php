@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Illuminate\Support\Str;
 
@@ -11,13 +12,21 @@ class ProductController extends Controller
 {
     /**
      * Display a listing of the resource.
-     */
+    */
     public function index()
     {
         // todos os produtos na loja
         $products = Product::query()
+            ->where('is_active', true)
             ->latest()
-            ->get();
+            ->get()
+            ->map(fn (Product $product) => [
+                'id' => $product->id,
+                'name' => $product->name,
+                'slug' => $product->slug,
+                'price' => $product->price,
+                'image' => $product->image
+            ]);
 
 
         /* Inertia::render(
@@ -30,6 +39,8 @@ class ProductController extends Controller
         ]);
 
     }
+
+
 
     /**
      * Show the form for creating a new resource.
