@@ -1,13 +1,6 @@
 
-import ProductCard from "./products-card";
-
-interface Product {
-    id: number;
-    name: string;
-    slug: string;
-    price: string;
-    image: string;
-}
+import ProductCard from '@/components/products/products-card';
+import type { Product } from '@/types/product';
 
 interface ProductGridProps {
     products: Product[];

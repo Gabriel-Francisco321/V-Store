@@ -13,32 +13,61 @@ class ProductController extends Controller
     /**
      * Display a listing of the resource.
     */
-    public function index()
-    {
-        // todos os produtos na loja
-        $products = Product::query()
-            ->where('is_active', true)
-            ->latest()
-            ->get()
-            ->map(fn (Product $product) => [
-                'id' => $product->id,
-                'name' => $product->name,
-                'slug' => $product->slug,
-                'price' => $product->price,
-                'image' => $product->image
-            ]);
+    public function index(Request $request)
+{
+    // Valores de ordenação permitidos
+    $allowedSorts = [
+        'latest',
+        'price_asc',
+        'price_desc',
+    ];
 
+    // Receber a ordenação selecionada
+    $sort = $request->query('sort', 'latest');
 
-        /* Inertia::render(
-        'Nome/caminho da página do react em resources/js/pages',
-        [Dados a serem enviados]
-        );*/
-        // Retorna uma página do react e atribui os produtos como Props
-        return Inertia::render('products/index', [
-            'products' => $products
+    // Impedir valores de ordenação não permitidos
+    if (! in_array($sort, $allowedSorts, true)) {
+        $sort = 'latest';
+    }
+
+    // Construir a consulta
+    $query = Product::query()
+        ->where('is_active', true);
+
+    // Aplicar ordenação
+    switch ($sort) {
+        case 'price_asc':
+            $query->orderBy('price', 'asc');
+            break;
+
+        case 'price_desc':
+            $query->orderBy('price', 'desc');
+            break;
+
+        default:
+            $query->latest();
+            break;
+    }
+
+    // Paginar e preparar os dados
+    $products = $query
+        ->paginate(12)
+        ->withQueryString()
+        ->through(fn (Product $product) => [
+            'id' => $product->id,
+            'name' => $product->name,
+            'slug' => $product->slug,
+            'price' => $product->price,
+            'image' => $product->image,
         ]);
 
-    }
+    return Inertia::render('products/index', [
+        'products' => $products,
+        'filters' => [
+            'sort' => $sort,
+        ],
+    ]);
+}
 
 
 
