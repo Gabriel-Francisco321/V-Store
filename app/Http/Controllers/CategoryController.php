@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
 
-class UserController extends Controller
+class CategoryController extends Controller
 {
     public function index()
     {
