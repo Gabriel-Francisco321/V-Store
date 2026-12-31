@@ -51,6 +51,7 @@ class ProductController extends Controller
 
     // Paginar e preparar os dados
     $products = $query
+        ->with('category')
         ->paginate(12)
         ->withQueryString()
         ->through(fn (Product $product) => [
@@ -91,6 +92,7 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'stock' => 'required|integer|min:0',
             'is_active' => 'required|boolean',
+            'category_id' => 'nullable|exists:categories,id',
         ]);
 
         // Gerar o slug automaticamente
@@ -148,6 +150,7 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'stock' => 'required|integer|min:0',
             'is_active' => 'required|boolean',
+            'category_id' => 'nullable|exists:categories,id',
         ]);
 
         $slug = Str::slug($validated['name']);
